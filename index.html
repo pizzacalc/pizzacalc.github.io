@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizza Dough Calculator</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#faf8f5;
+    --card:#ffffff;
+    --primary:#c0392b;
+    --primary-light:#e74c3c;
+    --accent:#e8a838;
+    --accent-light:#f5c563;
+    --text:#2c1810;
+    --text-light:#6b5344;
+    --border:#e8e2da;
+    --shadow:0 2px 16px rgba(44,24,16,0.08);
+    --radius:12px;
+  }
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    line-height:1.6;
+  }
+  header{
+    background:linear-gradient(135deg,var(--primary),var(--primary-light));
+    color:#fff;
+    text-align:center;
+    padding:2.5rem 1rem 2rem;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:'';
+    position:absolute;
+    bottom:-2px;left:0;right:0;
+    height:30px;
+    background:var(--bg);
+    border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  }
+  header h1{
+    font-size:2.2rem;
+    font-weight:700;
+    letter-spacing:-0.5px;
+    margin-bottom:0.3rem;
+  }
+  header h1 span{color:var(--accent-light)}
+  header p{
+    font-size:1rem;
+    opacity:0.9;
+    font-weight:400;
+  }
+  .container{
+    max-width:720px;
+    margin:0 auto;
+    padding:2rem 1.2rem 3rem;
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:2rem;
+    margin-bottom:1.5rem;
+    border:1px solid var(--border);
+  }
+  .card h2{
+    font-size:1.2rem;
+    color:var(--primary);
+    margin-bottom:1.5rem;
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+  }
+  .card h2 .icon{font-size:1.4rem}
+  .form-group{
+    margin-bottom:1.5rem;
+  }
+  .form-group:last-child{margin-bottom:0}
+  label{
+    display:block;
+    font-weight:600;
+    font-size:0.9rem;
+    color:var(--text-light);
+    margin-bottom:0.4rem;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+  }
+  .input-row{
+    display:flex;
+    align-items:center;
+    gap:1rem;
+  }
+  input[type="number"]{
+    width:90px;
+    padding:0.6rem 0.8rem;
+    border:2px solid var(--border);
+    border-radius:8px;
+    font-size:1.1rem;
+    font-weight:600;
+    color:var(--text);
+    text-align:center;
+    transition:border-color 0.2s;
+    -moz-appearance:textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button{
+    -webkit-appearance:none;
+    margin:0;
+  }
+  input[type="number"]:focus{
+    outline:none;
+    border-color:var(--primary-light);
+  }
+  .hydration-control{
+    display:flex;
+    align-items:center;
+    gap:1rem;
+    width:100%;
+  }
+  .hydration-control input[type="number"]{
+    width:80px;
+    flex-shrink:0;
+  }
+  .hydration-control .suffix{
+    font-weight:600;
+    color:var(--text-light);
+    font-size:0.95rem;
+    flex-shrink:0;
+  }
+  input[type="range"]{
+    flex:1;
+    height:6px;
+    -webkit-appearance:none;
+    appearance:none;
+    background:linear-gradient(to right,var(--primary-light),var(--accent));
+    border-radius:3px;
+    outline:none;
+    cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:22px;height:22px;
+    background:var(--primary);
+    border-radius:50%;
+    border:3px solid #fff;
+    box-shadow:0 1px 6px rgba(0,0,0,0.2);
+    cursor:pointer;
+    transition:transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover{
+    transform:scale(1.15);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:22px;height:22px;
+    background:var(--primary);
+    border-radius:50%;
+    border:3px solid #fff;
+    box-shadow:0 1px 6px rgba(0,0,0,0.2);
+    cursor:pointer;
+  }
+  .hydration-value{
+    font-size:1.6rem;
+    font-weight:700;
+    color:var(--primary);
+    min-width:55px;
+    text-align:center;
+  }
+  .results-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1rem;
+  }
+  .result-item{
+    background:var(--bg);
+    border-radius:10px;
+    padding:1.2rem;
+    text-align:center;
+    border:1px solid var(--border);
+    transition:transform 0.15s, box-shadow 0.15s;
+  }
+  .result-item:hover{
+    transform:translateY(-2px);
+    box-shadow:0 4px 12px rgba(44,24,16,0.06);
+  }
+  .result-item .label{
+    font-size:0.8rem;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    color:var(--text-light);
+    margin-bottom:0.4rem;
+    font-weight:600;
+  }
+  .result-item .value{
+    font-size:1.8rem;
+    font-weight:700;
+    color:var(--text);
+  }
+  .result-item .unit{
+    font-size:0.85rem;
+    color:var(--text-light);
+    font-weight:500;
+  }
+  .result-item.flour{border-top:3px solid var(--primary)}
+  .result-item.water{border-top:3px solid #3498db}
+  .result-item.salt{border-top:3px solid var(--accent)}
+  .result-item.sugar{border-top:3px solid #27ae60}
+  .result-item.oil{border-top:3px solid #8e44ad}
+  .result-item.yeast{border-top:3px solid #e67e22}
+  .result-item.total{
+    grid-column:1/-1;
+    background:linear-gradient(135deg,#fdf6ee,#fef9f3);
+    border:2px solid var(--accent-light);
+  }
+  .result-item.total .value{color:var(--primary)}
+  .baker-pct{
+    font-size:0.75rem;
+    color:var(--text-light);
+    display:block;
+    margin-top:0.2rem;
+  }
+  footer{
+    text-align:center;
+    padding:1.5rem 1rem;
+    color:var(--text-light);
+    font-size:0.85rem;
+  }
+  @media(max-width:520px){
+    header h1{font-size:1.6rem}
+    .container{padding:1.2rem 0.8rem 2rem}
+    .card{padding:1.4rem}
+    .results-grid{grid-template-columns:1fr 1fr;gap:0.7rem}
+    .result-item{padding:1rem}
+    .result-item .value{font-size:1.4rem}
+    .hydration-control{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍕 Pizza <span>Dough</span> Calculator</h1>
+  <p>Perfect dough, every time</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2><span class="icon">⚙️</span> Settings</h2>
+
+    <div class="form-group">
+      <label for="pizzas">Number of Pizzas</label>
+      <div class="input-row">
+        <input type="number" id="pizzas" value="4" min="1" max="50">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="weight">Dough Ball Weight</label>
+      <div class="input-row">
+        <input type="number" id="weight" value="280" min="50" max="1000" step="5">
+        <span class="suffix">grams</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Hydration</label>
+      <div class="hydration-control">
+        <span class="hydration-value" id="hydrationDisplay">62%</span>
+        <input type="range" id="hydrationSlider" min="50" max="80" value="62" step="1">
+        <input type="number" id="hydrationInput" value="62" min="50" max="80" step="0.5">
+        <span class="suffix">%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">📋</span> Recipe</h2>
+    <div class="results-grid" id="results">
+      <div class="result-item total">
+        <div class="label">Total Dough Weight</div>
+        <div class="value" id="totalWeight">0</div>
+        <div class="unit">grams</div>
+      </div>
+      <div class="result-item flour">
+        <div class="label">Flour<span class="baker-pct">100%</span></div>
+        <div class="value" id="resFlour">0</div>
+        <div class="unit">grams</div>
+      </div>
+      <div class="result-item water">
+        <div class="label">Water<span class="baker-pct" id="waterPct">62%</span></div>
+        <div class="value" id="resWater">0</div>
+        <div class="unit">grams</div>
+      </div>
+      <div class="result-item salt">
+        <div class="label">Salt<span class="baker-pct">2%</span></div>
+        <div class="value" id="resSalt">0</div>
+        <div class="unit">grams</div>
+      </div>
+      <div class="result-item sugar">
+        <div class="label">Sugar<span class="baker-pct">1%</span></div>
+        <div class="value" id="resSugar">0</div>
+        <div class="unit">grams</div>
+      </div>
+      <div class="result-item oil">
+        <div class="label">Olive Oil<span class="baker-pct">3%</span></div>
+        <div class="value" id="resOil">0</div>
+        <div class="unit">grams</div>
+      </div>
+      <div class="result-item yeast">
+        <div class="label">Yeast<span class="baker-pct">0.1%</span></div>
+        <div class="value" id="resYeast">0</div>
+        <div class="unit">grams</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Made with ❤️ for pizza lovers
+</footer>
+
+<script>
+(function(){
+  const SLIDER = document.getElementById('hydrationSlider');
+  const INPUT  = document.getElementById('hydrationInput');
+  const DISPLAY= document.getElementById('hydrationDisplay');
+  const PIZZAS = document.getElementById('pizzas');
+  const WEIGHT = document.getElementById('weight');
+
+  function calc(){
+    const n     = Math.max(1, parseInt(PIZZAS.value)||1);
+    const w     = Math.max(1, parseFloat(WEIGHT.value)||1);
+    const hyd   = Math.min(80, Math.max(50, parseFloat(INPUT.value)||62));
+
+    // Sync slider and display
+    SLIDER.value = Math.round(hyd);
+    DISPLAY.textContent = hyd + '%';
+    document.getElementById('waterPct').textContent = hyd + '%';
+
+    const totalWeight = n * w;
+
+    // Baker's math: total% = 100 + hyd + 2 + 1 + 3 + 0.1 = 106.1 + hyd
+    const totalPct = 100 + hyd + 2 + 1 + 3 + 0.1;
+    const flour    = totalWeight / totalPct * 100;
+
+    const water    = flour * hyd / 100;
+    const salt     = flour * 2 / 100;
+    const sugar    = flour * 1 / 100;
+    const oil      = flour * 3 / 100;
+    const yeast    = flour * 0.1 / 100;
+
+    document.getElementById('totalWeight').textContent = totalWeight.toFixed(1);
+    document.getElementById('resFlour').textContent    = flour.toFixed(1);
+    document.getElementById('resWater').textContent    = water.toFixed(1);
+    document.getElementById('resSalt').textContent     = salt.toFixed(1);
+    document.getElementById('resSugar').textContent    = sugar.toFixed(1);
+    document.getElementById('resOil').textContent      = oil.toFixed(1);
+    document.getElementById('resYeast').textContent    = yeast.toFixed(1);
+  }
+
+  // Slider → input
+  SLIDER.addEventListener('input', function(){
+    INPUT.value = this.value;
+    calc();
+  });
+
+  // Input → slider (debounced slightly for decimals)
+  let inputTimer;
+  INPUT.addEventListener('input', function(){
+    clearTimeout(inputTimer);
+    inputTimer = setTimeout(function(){
+      let v = parseFloat(INPUT.value);
+      if(isNaN(v)) v = 62;
+      v = Math.min(80, Math.max(50, v));
+      INPUT.value = v;
+      SLIDER.value = Math.round(v);
+      DISPLAY.textContent = v + '%';
+      calc();
+    }, 50);
+  });
+
+  // Allow decimal in hydration input
+  INPUT.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      let v = parseFloat(INPUT.value);
+      if(isNaN(v)) v = 62;
+      v = Math.min(80, Math.max(50, v));
+      INPUT.value = v;
+      SLIDER.value = Math.round(v);
+      DISPLAY.textContent = v + '%';
+      calc();
+    }
+  });
+
+  PIZZAS.addEventListener('input', calc);
+  WEIGHT.addEventListener('input', calc);
+
+  calc();
+})();
+</script>
+
+</body>
+</html>
